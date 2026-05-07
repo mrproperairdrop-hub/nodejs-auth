@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Account</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Delete Account </h2>
+
+   
+    <input type="email" placeholder="Email" id="email"><br><br>
+    <input type="password" placeholder="Password" id="password"><br><br>
+    <input type="password" placeholder="Confirm Password" id="confirm-password"><br><br>
+
+    <button onclick="deleteAccount()">Delete Account</button>
+
+    <script >
+        async function deleteAccount() {
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirm-password").value;
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match.");
+                return;
+            }
+
+        try{
+
+            const res = await fetch("delete-acc", {
+                method: 'post',
+                headers: {
+                'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            })
+
+            const data = await res.json()
+            console.log(data)
+
+            if(!res.ok){
+                alert(data.error)
+                return
+            }
+                alert(data.message)
+                localStorage.removeItem("token")
+                window.location.href = "/index.html"
+            
+        } catch (error){
+            console.error(err)
+            alert('server error')
+        }
+    }
+    </script>
+
+
+    
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabinet</title>
+    <link rel="stylesheet" href="style.css">
+    <title>Cabinet</title>
+</head>
+<body>
+    <h2>Cabinet </h2>
+
+    <div id="user-info"></div>
+
+    
+
+    <button onclick="logout()" width="100" height="50">Logout</button>
+
+    <script>
+    async function loadUser() {
+        const token = localStorage.getItem("token")
+
+        if(!token){
+            window.location.href = "/login.html"
+            return
+        }
+
+        try{
+            const res = await fetch("/me", {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            })
+
+            const data = await res.json()
+
+            if(!res.ok){
+                alert(data.error)
+                localStorage.removeItem('token')
+                window.location.href = '/login.html'
+                return
+            }
+
+            document.getElementById('user-info').innerHTML = `
+            <p><b>ID:</b> ${data.id}</p>
+            <p><b>Username:</b> ${data.username}</p>
+            <p><b>Email:</b> ${data.email}</p>
+            <p><b>Created at:</b> ${data.created_at}</p>
+            <p><b>Status:</b> ${data.status}</p>
+            <p><b>Is banned:</b> ${data.is_banned}</p>
+        `
+        } catch (error){
+            console.error(error)
+            alert('server error')
+            
+        }
+    }    
+
+         function logout(){
+            localStorage.removeItem('token')
+            window.location.href = '/login.html'
+        }
+    
+
+    loadUser()
+    </script>
+</body>
+</html>
+
+
